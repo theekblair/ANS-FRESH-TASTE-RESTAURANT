@@ -30,7 +30,15 @@ export default function Home(){
  const [cat,setCat]=useState("All"),[qty,setQty]=useState<Record<number,number>>({}),[cart,setCart]=useState(false),[mode,setMode]=useState("Pickup"),[zone,setZone]=useState(""),[qr,setQr]=useState(false),[url,setUrl]=useState("");
  useEffect(()=>{try{const saved=localStorage.getItem("ember-cart-v1");if(saved){const d=JSON.parse(saved);if(d.qty&&typeof d.qty==="object")setQty(d.qty);if(d.addons&&typeof d.addons==="object")setAddons(d.addons);}}catch{}setLoaded(true);},[]);
  useEffect(()=>{if(loaded){try{localStorage.setItem("ember-cart-v1",JSON.stringify({qty,addons}));}catch{}}},[loaded,qty,addons]);
- useEffect(()=>{let alive=true;const refresh=async()=>{try{const r=await fetch("/api/menu",{cache:"no-store"});if(!r.ok)throw new Error();const d=await r.json();if(!Array.isArray(d))throw new Error();if(alive){const valid=d.filter((i:MenuItem)=>i&&typeof i.name==="string").map((i:MenuItem)=>({...i,image:typeof i.image==="string"?i.image:"",price:Number(i.price)||0}));setItems(valid.length?valid:sampleMenu);setMenuError(valid.length?"":"Showing sample menu. Online ordering is temporarily unavailable.");}}catch{if(alive){setItems(sampleMenu);setMenuError("Showing sample menu. Online ordering is temporarily unavailable.");}}try{const r=await fetch("/api/restaurant-status",{cache:"no-store"});if(!r.ok)throw new Error();const st=await r.json();if(alive)setRestaurantOpen(st.is_open!==false);}catch{if(alive)setRestaurantOpen(false);}};void refresh();const t=setInterval(refresh,15000);return()=>{alive=false;clearInterval(t);};},[]);
+ useEffect(()=>{
+ let alive=true, pending=false;
+ try { const cached=JSON.parse(localStorage.getItem("ans-menu-cache-v1")||"null"); if(cached&&Array.isArray(cached.items)&&cached.items.length&&Date.now()-cached.time<300000){setItems(cached.items);} } catch {}
+ const refresh=async()=>{
+ if(pending)return; pending=true;
+ const menu=async()=>{try{const r=await fetch("/api/menu");if(!r.ok)throw Error();const d=await r.json();if(!Array.isArray(d))throw Error();const valid=d.filter((i:MenuItem)=>i&&typeof i.name==="string").map((i:MenuItem)=>({...i,image:typeof i.image==="string"?i.image:"",price:Number(i.price)||0}));if(alive){setItems(valid.length?valid:sampleMenu);setMenuError(valid.length?"":"Showing sample menu. Online ordering is temporarily unavailable.");try{if(valid.length)localStorage.setItem("ans-menu-cache-v1",JSON.stringify({items:valid,time:Date.now()}));}catch{}}}catch{if(alive){setItems(sampleMenu);setMenuError("Showing sample menu. Online ordering is temporarily unavailable.");}}};
+ const status=async()=>{try{const r=await fetch("/api/restaurant-status",{cache:"no-store"});if(!r.ok)throw Error();const st=await r.json();if(alive)setRestaurantOpen(st.is_open!==false);}catch{if(alive)setRestaurantOpen(false);}};
+ await Promise.all([menu(),status()]);pending=false;
+ };void refresh();const t=setInterval(refresh,30000);return()=>{alive=false;clearInterval(t);};},[]);
 
  useEffect(()=>{setUrl(window.location.origin);try{const last=localStorage.getItem("ember-last-order");if(last)setRef(last);}catch{}},[]);
  const cleanPhone=phone.replace(/[\s()-]/g,"");
