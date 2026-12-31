@@ -1,5 +1,6 @@
 "use client";
 import KitchenPayments from "./payments";
+import KitchenDisplay from "./display";
 import React,{useState,useEffect,useCallback,useRef} from "react";
 type Payment={order_id:string;method:string;status:string;amount:number;transaction_id:string|null;sender_phone:string|null;verified_at:string|null};
 type MenuItem={id:number,name:string,category:string,price:number,sold_out:boolean};
@@ -7,6 +8,7 @@ type Order={customer_confirmed_at?:string|null;customer_rating?:number|null;id:s
 const money=(n:number)=>"UGX "+n.toLocaleString("en-UG");
 const shortOrder=(id:string)=>"EMB-"+id.slice(-8).toUpperCase();
 export default function Kitchen(){
+ const [showStaffLogin,setShowStaffLogin]=useState(false);
  const [email,E]=useState(""),[password,P]=useState(""),[token,T]=useState(""),[orders,O]=useState<Order[]>([]),[error,X]=useState(""),[notice,N]=useState(""),[fees,F]=useState<Record<string,string>>({}),[minutes,M]=useState<Record<string,number>>({}),[filter,V]=useState("Pending"),[busy,B]=useState(false),[pushStatus,PS]=useState("");
 
  const [menuItems,MI]=useState<MenuItem[]>([]),[restaurantOpen,RO]=useState(true),[controlsBusy,CB]=useState(false);
@@ -88,7 +90,7 @@ export default function Kitchen(){
   return Date.parse(pa?.verified_at||a.created_at)-Date.parse(pb?.verified_at||b.created_at)||Date.parse(a.created_at)-Date.parse(b.created_at)||a.id.localeCompare(b.id);
  });
  return <main className="kitchen"><div className="kitchen-top"><div className="brand"><span className="mark">A</span><div>ANS <small>FRESH TASTE · STAFF</small></div></div></div>
- {restoring?<p>Opening kitchen…</p>:!token?<section className="kitchen-login"><span className="eyebrow">STAFF AREA</span><h2>Kitchen sign in</h2><p>Sign in to verify payments and manage approved orders.</p><form onSubmit={login}><label htmlFor="staff-email">Email</label><input id="staff-email" type="email" required value={email} onChange={e=>E(e.target.value)}/><label htmlFor="staff-password">Password</label><input id="staff-password" type="password" required value={password} onChange={e=>P(e.target.value)}/><button className="send" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form>{error&&<p role="alert">{error}</p>}</section>:<>
+ {restoring?<p>Opening kitchen…</p>:!token&&!showStaffLogin?<><KitchenDisplay/><button className="send" onClick={()=>setShowStaffLogin(true)}>Staff sign in</button></>:!token?<section className="kitchen-login"><span className="eyebrow">STAFF AREA</span><h2>Kitchen sign in</h2><button type="button" onClick={()=>setShowStaffLogin(false)}>Back to public display</button><p>Sign in to verify payments and manage approved orders.</p><form onSubmit={login}><label htmlFor="staff-email">Email</label><input id="staff-email" type="email" required value={email} onChange={e=>E(e.target.value)}/><label htmlFor="staff-password">Password</label><input id="staff-password" type="password" required value={password} onChange={e=>P(e.target.value)}/><button className="send" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form>{error&&<p role="alert">{error}</p>}</section>:<>
  <div className="kitchen-heading"><div><span className="eyebrow">STAFF DASHBOARD</span><h2>Kitchen orders</h2><p>Payments must be verified before orders enter the kitchen queue. Refreshes every 5 seconds.</p></div><div className="kitchen-actions"><button className="outline" onClick={signout}>Sign out</button></div></div>
  {audioError&&<p role="alert">{audioError}</p>}
  {overdue>0&&<p role="alert" className="order-warning">🔔 {overdue} preparation order(s) overdue</p>}{error&&<p role="alert">{error}</p>}{notice&&<p role="alert" className="order-warning">🔔 {notice} · {pendingCount} pending</p>}{pushStatus!=="Notifications enabled on this device."&&<section className="kitchen-login kitchen-alert-setup" style={{marginBottom:12}}><h3>Order alerts</h3><p>Enable notifications once on this device to receive new-order alerts even when the kitchen page is closed.</p><button className="send" disabled={busy||pushStatus.startsWith("Setting")} onClick={enableNotifications}>{pushStatus==="Notifications enabled on this device."?"Notifications enabled":"Enable notifications on this device"}</button>{pushStatus&&<p role="status">{pushStatus}</p>}</section>}
