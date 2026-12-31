@@ -46,8 +46,8 @@ export default function TrackPage(){
  const current=order?currentStages.indexOf(order.status):-1;
  const cancelled=order?.status==="cancelled";
  return <main className="track-shell">
-  <header className="track-header"><a className="track-brand" href="/"> <span className="track-mark">E</span><span>EMBER <small>KITCHEN</small></span></a><a className="track-back" href="/">Back to menu</a></header>
-  <section className="track-intro"><span className="track-kicker">EMBER KITCHEN · ORDER UPDATES</span><h1>Track your order.</h1><p>Enter the details printed on your receipt to securely find your order.</p></section>
+  <header className="track-header"><a className="track-brand" href="/"> <span className="track-mark">E</span><span>ANS <small>FRESH TASTE</small></span></a><a className="track-back" href="/">Back to menu</a></header>
+  <section className="track-intro"><span className="track-kicker">ANS FRESH TASTE · ORDER UPDATES</span><h1>Track your order.</h1><p>Enter the details printed on your receipt to securely find your order.</p></section>
   {!order?<section className="track-lookup">
    <div className="track-card-icon">⌕</div><h2>Find your order</h2><p className="track-muted">Your reference and phone number are both on your receipt.</p>
    <form onSubmit={findOrder}>
@@ -57,9 +57,9 @@ export default function TrackPage(){
     {error&&<p className="track-error" role="alert">{error}</p>}
     <button className="track-submit" disabled={busy||!reference.trim()||!phone.trim()}>{busy?"Checking your details…":"Find my order →"}</button>
    </form>
-   <p className="track-help">Can't find your receipt? Contact Ember Kitchen and have your order details ready.</p>
+   <p className="track-help">Can't find your receipt? Contact ANS Fresh Taste Restaurant & Cafe and have your order details ready.</p>
   </section>:<section className="track-result">
-   <aside className="track-contact"><div><span className="track-kicker">NEED HELP?</span><strong>Contact Ember Kitchen</strong><p>For questions about your order or a delay, contact the restaurant.</p></div><div className="track-contact-number"><small>RESTAURANT PHONE</small><strong>+256 000 000 000</strong><em>Demo placeholder — not an active phone number.</em></div></aside>
+   <aside className="track-contact"><div><span className="track-kicker">NEED HELP?</span><strong>Contact ANS Fresh Taste Restaurant & Cafe</strong><p>For questions about your order or a delay, contact the restaurant.</p></div><div className="track-contact-number"><small>RESTAURANT PHONE</small><strong>+256 000 000 000</strong><em>Demo placeholder — not an active phone number.</em></div></aside>
    <aside className="track-call-notice"><strong>Expect a call from us within 5 minutes after your order is marked ready.</strong><p>If you don’t receive a call, please contact us for assistance.</p></aside>
    <div className="track-result-top"><div><span className="track-kicker">ORDER DETAILS</span><h2>Your order</h2><p className="track-ref">#{ "EMB-"+order.id.replace(/-/g,"").slice(-8).toUpperCase()}</p></div><button className="track-change" onClick={reset}>Look up another</button></div>
    <div className="track-status-card"><div className="track-status-head"><div><span className="track-muted">CURRENT STATUS</span><h2>{cancelled?"Order cancelled":labels(order.fulfillment)[Math.max(0,current)]||order.status.replace(/_/g," ")}</h2></div><span className={"track-status-pill "+(cancelled?"cancelled":"")}>{order.status.replace(/_/g," ")}</span></div>
