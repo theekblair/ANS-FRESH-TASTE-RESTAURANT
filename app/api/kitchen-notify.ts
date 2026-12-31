@@ -11,7 +11,7 @@ export async function notifyKitchen(order: any) {
   const subscriptions=await response.json();
   await Promise.allSettled(subscriptions.map(async (s:any)=>{
    try {
-    await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify({title:"New Ember Kitchen order",body:"A new customer order is waiting. Open the kitchen dashboard.",id:String(order?.id||"new-order")}),{TTL:60});
+    await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify({title:"New ANS Fresh Taste order",body:"A new customer order is waiting. Open the kitchen dashboard.",id:String(order?.id||"new-order")}),{TTL:60});
    } catch(e:any) {
     if(e?.statusCode===404||e?.statusCode===410) {
      await fetch(url+"/rest/v1/kitchen_push_subscriptions?endpoint=eq."+encodeURIComponent(s.endpoint),{method:"DELETE",headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store"});
