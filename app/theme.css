@@ -1,0 +1,17 @@
+:root{color-scheme:dark}
+body,body:has(.hero),main,.menu,.menu nav,.track-shell,.checkout-page,.kitchen{background:#0B0D0C!important;color:#F5F3EE!important;font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
+h1,h2,h3,.brand,.track-brand{font-family:'Cormorant Garamond',Georgia,serif!important;letter-spacing:.01em!important;color:#F5F3EE!important}
+header,.track-header{background:#111412!important;border:0!important;border-bottom:1px solid #272D29!important;height:auto!important;flex-wrap:wrap;gap:8px;padding-top:12px!important;padding-bottom:12px!important}
+article,.kitchen-card,.kitchen-settings,.kitchen-empty,.kitchen-login,.payment-summary,.receipt-card,.order-status,.order-notes,.menu-status,.track-status-card,.track-detail-card,.track-lookup,.checkout-panel,.sheet{background:#111412!important;border-color:#272D29!important;color:#F5F3EE!important;box-shadow:none!important}
+p,small,label,.items .info p{color:#B9BEB7!important}
+button,nav button,header button,.outline,.track-back,.track-change,.track-card-icon{background:#1c221e!important;color:#F5F3EE!important;border-color:#2f3731!important;border-radius:99px!important}
+.hero-cta,.send,.basket,.header-cart,header .header-cart,.price button,.order-controls button,nav button.active,.menu nav button.active,.staff-tabs button.selected,.kitchen-stats button.selected,.kitchen-login button{background:#E8A838!important;color:#0B0D0C!important;font-weight:700}
+.basket *{color:#0B0D0C!important}
+button:disabled{opacity:.45}
+input:not([type=hidden]),select,textarea{background:#0B0D0C!important;color:#F5F3EE!important;border-color:#353d37!important}
+.mark,.track-mark{background:#E8A838!important;color:#0B0D0C!important;border-radius:50%!important}
+.track-mark{font-size:0!important}
+.track-mark::after{content:'A';font-size:20px}
+.eyebrow{color:#E8A838!important}
+.hero{background:linear-gradient(0deg,#0B0D0C,rgba(11,13,12,.35)),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=70') center/cover!important}
+.hero-links,.hero .eyebrow{display:none!important}
