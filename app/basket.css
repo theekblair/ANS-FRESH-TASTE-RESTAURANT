@@ -1,0 +1,24 @@
+.checkout-page{padding:12px!important;z-index:20!important}
+body:has(.checkout-page) .menu nav,body:has(.checkout-page) header{z-index:0!important}
+.checkout-panel{max-width:620px;margin:0 auto;padding:16px!important;border:0!important;background:transparent!important}
+.checkout-panel .heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.checkout-panel .heading .eyebrow,.checkout-intro{display:none}
+.checkout-panel h2{font-size:34px;margin:0}
+.checkout-panel h3{font-size:22px;margin:20px 0 10px}
+.cartitem{background:#111412!important;border:1px solid #272D29!important;border-radius:18px;padding:14px!important;margin-bottom:10px}
+.cartitem .line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;border:0}
+.cartitem .line b{display:block;font-size:17px}
+.cartitem .line small{display:block;color:#E8A838!important;font-size:15px;margin-top:4px}
+.cartitem .step{display:flex;align-items:center;gap:10px;background:#0B0D0C;border-radius:99px;padding:4px;flex:none}
+.cartitem .step button{width:38px;height:38px;padding:0;font-size:20px}
+.cartitem label{display:block;margin:10px 0 6px;font-size:13px}
+.cartitem select{width:100%;border-radius:12px;padding:11px}
+.cartitem>.outline{font-size:13px;padding:7px 12px;margin:8px 6px 0 0}
+.cartitem>.outline[aria-label^="Remove"]{background:transparent!important;border:0!important;color:#ff9b85!important;padding:8px 0}
+.checkout-panel .choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#111412;border-radius:99px;padding:5px;margin:6px 0 14px}
+.checkout-panel .choices button{min-height:42px}
+.checkout-panel .choices button.active{background:#E8A838!important;color:#0B0D0C!important;font-weight:700}
+.checkout-total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #353d37;border-bottom:1px dashed #353d37;padding:16px 0;margin:16px 0;font-size:18px}
+.checkout-total strong{color:#E8A838;font-size:24px}
+.checkout-panel input:not([type=hidden]),.checkout-panel textarea{width:100%;box-sizing:border-box;border-radius:12px;padding:13px;margin:4px 0 10px;font-size:16px}
+.checkout-panel .send{min-height:52px;font-size:17px}
