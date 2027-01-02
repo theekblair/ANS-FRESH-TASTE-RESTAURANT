@@ -1,21 +1,18 @@
-// Runs before each Vercel build: applies this restaurant's settings to the master code.
-import {readFileSync,writeFileSync,readdirSync,statSync} from "node:fs";
+// Runs before each Vercel build: applies client.config.json to the master code.
+import {readFileSync,writeFileSync,readdirSync,statSync,existsSync,appendFileSync} from "node:fs";
 if(!process.env.VERCEL&&!process.env.BRAND_JSON)process.exit(0);
-async function load(){
-  if(process.env.BRAND_JSON)return JSON.parse(process.env.BRAND_JSON);
-  const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key}=process.env;
-  const r=await fetch(url+"/rest/v1/ember_restaurant_settings?id=is.true&select=name,brand_top,brand_sub,accent,phone,location,hours",{headers:{apikey:key}});
-  if(!r.ok)throw Error("brand: could not load settings "+r.status);
-  const [row]=await r.json();if(!row)throw Error("brand: no settings row");return row;
-}
-const s=await load();
+const s=JSON.parse(process.env.BRAND_JSON||readFileSync("client.config.json","utf8"));
 const clean=v=>String(v??"").replace(/'/g,"’").replace(/["`\\<>{}$]/g,"").trim();
 const name=clean(s.name),top=clean(s.brand_top),sub=clean(s.brand_sub);
 if(!name||!top)throw Error("brand: name and brand_top are required");
 const accent=/^#[0-9a-f]{6}$/i.test(s.accent)?s.accent:"#E8A838";
 const contact=[s.location,s.hours,s.phone].map(clean).filter(Boolean).join(" · ");
 const short=(top+" "+sub).trim(),letter=top[0].toUpperCase();
+const code=v=>String(v??"").replace(/[^A-Za-z0-9*#-]/g,"");
 const map={
+  ...(s.words||{}),
+  ...(code(s.mtn_code)&&{"DEMO-MTN-001":code(s.mtn_code)}),
+  ...(code(s.airtel_code)&&{"DEMO-AIRTEL-002":code(s.airtel_code)}),
   "ANS Fresh Taste Restaurant & Cafe":name,
   "ANS FRESH TASTE":short.toUpperCase(),
   "ANS Fresh Taste":short,
@@ -36,4 +33,5 @@ for(const dir of ["app","public"])for(const f of readdirSync(dir,{recursive:true
   const next=old.replace(re,m=>m in map?map[m]:m.startsWith("#")?accent:top);
   if(next!==old){writeFileSync(path,next);changed++;}
 }
+if(existsSync("public/logo.png"))appendFileSync("app/theme.css",".mark,.track-mark{background:url(/logo.png) center/cover!important;color:transparent!important;font-size:0!important}.track-mark::after{content:none!important}\n");
 console.log("brand: applied "+name+" to "+changed+" files");
