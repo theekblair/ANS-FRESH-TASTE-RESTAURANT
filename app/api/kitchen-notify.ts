@@ -5,14 +5,15 @@ export async function notifyKitchen(order: any) {
  if(!url||!key||!publicKey||!privateKey)return;
  try {
   const webpush=(await import("web-push")).default;
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT||"https://fashionamara.vercel.app",publicKey,privateKey);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT||"https://ans-fresh-taste-restaurant.vercel.app",publicKey,privateKey);
   const response=await fetch(url+"/rest/v1/kitchen_push_subscriptions?select=endpoint,p256dh,auth",{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store"});
-  if(!response.ok)return;
+  if(!response.ok){console.error("kitchen alerts: could not load devices",response.status);return;}
   const subscriptions=await response.json();
   await Promise.allSettled(subscriptions.map(async (s:any)=>{
    try {
-    await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify({title:"New ANS Fresh Taste order",body:"A new customer order is waiting. Open the kitchen dashboard.",id:String(order?.id||"new-order")}),{TTL:60});
+    await webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify({title:"New ANS Fresh Taste order",body:"A new customer order is waiting. Open the kitchen dashboard.",id:String(order?.id||"new-order")}),{TTL:3600,urgency:"high"});
    } catch(e:any) {
+    console.error("kitchen alerts: send failed",e?.statusCode);
     if(e?.statusCode===404||e?.statusCode===410) {
      await fetch(url+"/rest/v1/kitchen_push_subscriptions?endpoint=eq."+encodeURIComponent(s.endpoint),{method:"DELETE",headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store"});
     }
